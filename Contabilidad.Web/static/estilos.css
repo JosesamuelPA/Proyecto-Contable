@@ -1,0 +1,14 @@
+/* Pequeños ajustes sobre Bootstrap */
+
+.buscador {
+    max-width: 260px;
+}
+
+.monto {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Sangría de las subcuentas en el catálogo */
+.sangria-1 { padding-left: 1.5rem !important; }
+.sangria-2 { padding-left: 3rem !important; }

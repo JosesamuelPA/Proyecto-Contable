@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "componentes.html" as componentes %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block descripcion_pagina %}Sistemas Auxiliares{% endblock %}
+
+{% block contenido %}
+<div class="row">
+    <div class="col-lg-8 col-xl-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre"
+                               value="{{ sistema.nombre }}" maxlength="100" required autofocus>
+                    </div>
+
+                    {{ componentes.interruptor_estado(sistema.estado) }}
+                    {{ componentes.botones_formulario(url_for('sistemas_auxiliares.lista')) }}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

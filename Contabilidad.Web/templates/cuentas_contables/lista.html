@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% import "componentes.html" as componentes %}
+
+{% block titulo %}Catálogo de Cuentas{% endblock %}
+{% block titulo_pagina %}Catálogo de Cuentas{% endblock %}
+{% block acciones_pagina %}
+{{ componentes.buscador("tablaCuentas") }}
+<a href="{{ url_for('cuentas_contables.nueva') }}" class="btn btn-primary btn-sm">Nueva cuenta</a>
+{% endblock %}
+
+{% block contenido %}
+<div class="row g-3">
+    <div class="col-lg-9">
+        <div class="card shadow-sm" id="tablaCuentas">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Id</th>
+                        <th>Descripción</th>
+                        <th>Tipo</th>
+                        <th>Nivel</th>
+                        <th>Permite trans.</th>
+                        <th class="text-end">Balance</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for cuenta in cuentas %}
+                    <tr class="{{ 'fw-semibold' if not cuenta.permiteTransacciones }}">
+                        <td>{{ cuenta.id }}</td>
+                        <td class="{{ 'sangria-' ~ cuenta.profundidad if cuenta.profundidad in [1, 2] }}">{{ cuenta.descripcion }}</td>
+                        <td>{{ cuenta.tipoCuentaDescripcion }}</td>
+                        <td>{{ cuenta.nivel }}</td>
+                        <td>{{ componentes.si_no(cuenta.permiteTransacciones) }}</td>
+                        <td class="monto">{{ cuenta.balanceTotal | moneda }}</td>
+                        <td>{{ componentes.estado(cuenta.estado) }}</td>
+                        <td class="text-end text-nowrap">
+                            {% if cuenta.permiteTransacciones %}
+                            <a href="{{ url_for('entradas.lista', cuentaId=cuenta.id) }}" class="btn btn-sm btn-outline-secondary" title="Ver entradas">
+                                <i class="bi bi-list-ul"></i>
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('cuentas_contables.editar', identificador=cuenta.id) }}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {{ componentes.boton_eliminar(url_for('cuentas_contables.eliminar', identificador=cuenta.id), cuenta.descripcion) }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    {{ componentes.fila_vacia(8) }}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen de balances por tipo de cuenta -->
+    <div class="col-lg-3">
+        <div class="card shadow-sm">
+            <div class="card-header">Resumen por tipo</div>
+            <ul class="list-group list-group-flush">
+                {% for tipo in resumen %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ tipo.descripcion }}</span>
+                    <span class="monto">{{ tipo.total | moneda }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

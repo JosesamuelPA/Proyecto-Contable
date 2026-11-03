@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo_pagina %}Sistema de Contabilidad{% endblock %}
+{% block descripcion_pagina %}Seleccione una categoría para comenzar.{% endblock %}
+
+{% block contenido %}
+{% if not api_disponible %}
+<div class="alert alert-warning">
+    No se pudo conectar con la API. Inicie el proyecto <strong>Contabilidad.Api</strong> y recargue la página.
+</div>
+{% endif %}
+
+<div class="row g-3">
+    {% for categoria in categorias %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">{{ categoria.titulo }}</h2>
+                <p class="small text-body-secondary">{{ categoria.descripcion }}</p>
+                <p class="mb-0 fw-semibold">{{ categoria.dato }}</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a href="{{ url_for(categoria.ruta) }}" class="btn btn-sm btn-outline-primary">Abrir</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

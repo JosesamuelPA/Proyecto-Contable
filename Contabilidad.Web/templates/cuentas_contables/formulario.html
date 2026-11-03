@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% import "componentes.html" as componentes %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="descripcion" name="descripcion"
+                               value="{{ cuenta.descripcion }}" maxlength="150" required autofocus>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="tipoCuentaId" class="form-label">Tipo de cuenta</label>
+                            <select class="form-select" id="tipoCuentaId" name="tipoCuentaId" required>
+                                <option value="">Seleccione...</option>
+                                {% for tipo in tipos_cuenta %}
+                                    {% if tipo.estado or tipo.id == cuenta.tipoCuentaId %}
+                                    <option value="{{ tipo.id }}" {{ 'selected' if tipo.id == cuenta.tipoCuentaId }}>
+                                        {{ tipo.descripcion }} ({{ tipo.origen }})
+                                    </option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="nivel" class="form-label">Nivel</label>
+                            <select class="form-select" id="nivel" name="nivel">
+                                {% for numero in [1, 2, 3] %}
+                                <option value="{{ numero }}" {{ 'selected' if numero == cuenta.nivel }}>{{ numero }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="cuentaMayorId" class="form-label">Cuenta mayor</label>
+                            <select class="form-select" id="cuentaMayorId" name="cuentaMayorId">
+                                <option value="">— Ninguna —</option>
+                                {% for mayor in cuentas_mayores %}
+                                <option value="{{ mayor.id }}" {{ 'selected' if mayor.id == cuenta.cuentaMayorId }}>
+                                    {{ mayor.id }} - {{ mayor.descripcion }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="balance" class="form-label">Balance</label>
+                            <input type="number" class="form-control" id="balance" name="balance"
+                                   value="{{ cuenta.balance }}" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="permiteTransacciones"
+                               name="permiteTransacciones" {{ 'checked' if cuenta.permiteTransacciones }}>
+                        <label class="form-check-label" for="permiteTransacciones">Permite transacciones</label>
+                    </div>
+
+                    {{ componentes.interruptor_estado(cuenta.estado) }}
+                    {{ componentes.botones_formulario(url_for('cuentas_contables.lista')) }}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "componentes.html" as componentes %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block descripcion_pagina %}Parámetros · Tipos de cuenta{% endblock %}
+
+{% block contenido %}
+<div class="row">
+    <div class="col-lg-8 col-xl-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="descripcion" name="descripcion"
+                               value="{{ tipo_cuenta.descripcion }}" maxlength="100" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label d-block">Origen</label>
+                        <div class="btn-group" role="group">
+                            <input type="radio" class="btn-check" name="origen" id="origenDB" value="DB"
+                                   {{ 'checked' if tipo_cuenta.origen != 'CR' }}>
+                            <label class="btn btn-outline-primary" for="origenDB">DB · Débito</label>
+
+                            <input type="radio" class="btn-check" name="origen" id="origenCR" value="CR"
+                                   {{ 'checked' if tipo_cuenta.origen == 'CR' }}>
+                            <label class="btn btn-outline-primary" for="origenCR">CR · Crédito</label>
+                        </div>
+                    </div>
+
+                    {{ componentes.interruptor_estado(tipo_cuenta.estado) }}
+                    {{ componentes.botones_formulario(url_for('tipos_cuenta.lista')) }}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% import "componentes.html" as componentes %}
+
+{% block titulo %}Parámetros{% endblock %}
+{% block titulo_pagina %}Parámetros{% endblock %}
+
+{% block contenido %}
+<div class="row g-3">
+    <!-- Tipos de cuenta -->
+    <div class="col-xl-6" id="tipos-cuenta">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Tipos de cuenta</span>
+                <a href="{{ url_for('tipos_cuenta.nuevo') }}" class="btn btn-sm btn-primary">Nuevo</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr><th>Id</th><th>Descripción</th><th>Origen</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for tipo in tipos_cuenta %}
+                    <tr>
+                        <td>{{ tipo.id }}</td>
+                        <td>{{ tipo.descripcion }}</td>
+                        <td>{{ tipo.origen }}</td>
+                        <td>{{ componentes.estado(tipo.estado) }}</td>
+                        {{ componentes.acciones(url_for('tipos_cuenta.editar', identificador=tipo.id),
+                                                url_for('tipos_cuenta.eliminar', identificador=tipo.id),
+                                                tipo.descripcion) }}
+                    </tr>
+                    {% else %}
+                    {{ componentes.fila_vacia(5) }}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tipos de moneda: la tasa se puede cambiar directamente en la tabla -->
+    <div class="col-xl-6" id="tipos-moneda">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Tipos de moneda</span>
+                <a href="{{ url_for('tipos_moneda.nuevo') }}" class="btn btn-sm btn-primary">Nueva</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr><th>Moneda</th><th>Tasa cambiaria</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for moneda in monedas %}
+                    <tr>
+                        <td>{{ moneda.descripcion }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('tipos_moneda.cambiar_tasa', identificador=moneda.id) }}"
+                                  class="input-group input-group-sm" style="max-width: 170px">
+                                <input type="number" class="form-control" name="ultimaTasaCambiaria"
+                                       value="{{ moneda.ultimaTasaCambiaria }}" min="0" step="0.0001" required>
+                                <button class="btn btn-outline-success" type="submit" title="Guardar tasa"><i class="bi bi-check-lg"></i></button>
+                            </form>
+                        </td>
+                        <td>{{ componentes.estado(moneda.estado) }}</td>
+                        {{ componentes.acciones(url_for('tipos_moneda.editar', identificador=moneda.id),
+                                                url_for('tipos_moneda.eliminar', identificador=moneda.id),
+                                                moneda.descripcion) }}
+                    </tr>
+                    {% else %}
+                    {{ componentes.fila_vacia(4) }}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

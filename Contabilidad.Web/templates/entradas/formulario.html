@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "componentes.html" as componentes %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label for="descripcion" class="form-label">Descripción</label>
+                            <input type="text" class="form-control" id="descripcion" name="descripcion"
+                                   value="{{ entrada.descripcion }}" maxlength="200" required autofocus>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="fechaAsiento" class="form-label">Fecha</label>
+                            <input type="date" class="form-control" id="fechaAsiento" name="fechaAsiento"
+                                   value="{{ entrada.fechaAsiento }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="cuentaContableId" class="form-label">Cuenta</label>
+                            <select class="form-select" id="cuentaContableId" name="cuentaContableId" required>
+                                <option value="">Seleccione...</option>
+                                {% for cuenta in cuentas %}
+                                    {% if cuenta.estado or cuenta.id == entrada.cuentaContableId %}
+                                    <option value="{{ cuenta.id }}" {{ 'selected' if cuenta.id == entrada.cuentaContableId }}>
+                                        {{ cuenta.descripcion }} ({{ cuenta.tipoCuentaDescripcion }})
+                                    </option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="sistemaAuxiliarId" class="form-label">Sistema auxiliar</label>
+                            <select class="form-select" id="sistemaAuxiliarId" name="sistemaAuxiliarId" required>
+                                {% for sistema in sistemas %}
+                                    {% if sistema.estado or sistema.id == entrada.sistemaAuxiliarId %}
+                                    <option value="{{ sistema.id }}" {{ 'selected' if sistema.id == entrada.sistemaAuxiliarId }}>{{ sistema.nombre }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="tipoMovimiento" class="form-label">Tipo de movimiento</label>
+                            <select class="form-select" id="tipoMovimiento" name="tipoMovimiento">
+                                <option value="DB" {{ 'selected' if entrada.tipoMovimiento != 'CR' }}>Débito (DB)</option>
+                                <option value="CR" {{ 'selected' if entrada.tipoMovimiento == 'CR' }}>Crédito (CR)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="monto" class="form-label">Monto</label>
+                            <input type="number" class="form-control" id="monto" name="monto"
+                                   value="{{ entrada.monto }}" min="0.01" step="0.01" required>
+                        </div>
+                    </div>
+
+                    {{ componentes.interruptor_estado(entrada.estado, "Activa") }}
+                    {{ componentes.botones_formulario(url_for('entradas.lista')) }}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

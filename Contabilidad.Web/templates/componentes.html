@@ -1,0 +1,48 @@
+{# Piezas reutilizables en las vistas #}
+
+{% macro buscador(zona) %}
+<input type="search" class="form-control form-control-sm buscador" placeholder="Buscar..." data-filtro="{{ zona }}">
+{% endmacro %}
+
+{% macro estado(activo, texto_activo="Activo", texto_inactivo="Inactivo") %}
+{% if activo %}
+<span class="badge text-bg-success">{{ texto_activo }}</span>
+{% else %}
+<span class="badge text-bg-secondary">{{ texto_inactivo }}</span>
+{% endif %}
+{% endmacro %}
+
+{% macro si_no(valor) %}{{ 'Sí' if valor else 'No' }}{% endmacro %}
+
+{% macro boton_eliminar(url_eliminar, nombre) %}
+<button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar"
+        data-bs-toggle="modal" data-bs-target="#modalEliminar"
+        data-url="{{ url_eliminar }}" data-nombre="{{ nombre }}">
+    <i class="bi bi-trash"></i>
+</button>
+{% endmacro %}
+
+{% macro acciones(url_editar, url_eliminar, nombre) %}
+<td class="text-end text-nowrap">
+    <a href="{{ url_editar }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+    {{ boton_eliminar(url_eliminar, nombre) }}
+</td>
+{% endmacro %}
+
+{% macro fila_vacia(columnas, mensaje="No hay registros para mostrar.") %}
+<tr><td colspan="{{ columnas }}" class="text-center text-body-secondary py-4">{{ mensaje }}</td></tr>
+{% endmacro %}
+
+{% macro interruptor_estado(activo, texto="Activo") %}
+<div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" role="switch" id="estado" name="estado" {{ 'checked' if activo }}>
+    <label class="form-check-label" for="estado">{{ texto }}</label>
+</div>
+{% endmacro %}
+
+{% macro botones_formulario(url_cancelar) %}
+<div class="d-flex justify-content-end gap-2 mt-4">
+    <a href="{{ url_cancelar }}" class="btn btn-secondary">Cancelar</a>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</div>
+{% endmacro %}

@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+.venv/
+
+# Archivos temporales de Office y material del curso
+~$*
+*.pptx
