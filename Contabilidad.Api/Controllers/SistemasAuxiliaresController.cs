@@ -1,10 +1,14 @@
 using Contabilidad.Api.Data;
 using Contabilidad.Api.Models;
+using Contabilidad.Api.Seguridad;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Contabilidad.Api.Controllers;
 
+// Cualquier usuario con sesión puede consultar; solo el Contador puede crear, modificar o eliminar.
+[Authorize]
 [ApiController]
 [Route("api/sistemas-auxiliares")]
 public class SistemasAuxiliaresController : ControllerBase
@@ -32,6 +36,7 @@ public class SistemasAuxiliaresController : ControllerBase
         return sistemaAuxiliar;
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpPost]
     public async Task<ActionResult<SistemaAuxiliar>> Crear(SistemaAuxiliar sistemaAuxiliar)
     {
@@ -42,6 +47,7 @@ public class SistemasAuxiliaresController : ControllerBase
         return CreatedAtAction(nameof(ObtenerPorId), new { id = sistemaAuxiliar.Id }, sistemaAuxiliar);
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Actualizar(int id, SistemaAuxiliar datos)
     {
@@ -56,6 +62,7 @@ public class SistemasAuxiliaresController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Eliminar(int id)
     {

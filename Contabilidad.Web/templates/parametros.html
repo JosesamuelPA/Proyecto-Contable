@@ -11,7 +11,7 @@
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Tipos de cuenta</span>
-                <a href="{{ url_for('tipos_cuenta.nuevo') }}" class="btn btn-sm btn-primary">Nuevo</a>
+                {% if es_contador() %}<a href="{{ url_for('tipos_cuenta.nuevo') }}" class="btn btn-sm btn-primary">Nuevo</a>{% endif %}
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -43,24 +43,47 @@
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Tipos de moneda</span>
-                <a href="{{ url_for('tipos_moneda.nuevo') }}" class="btn btn-sm btn-primary">Nueva</a>
+                {% if es_contador() %}
+                <div class="d-flex gap-2">
+                    <form method="post" action="{{ url_for('tipos_moneda.actualizar_tasas') }}">
+                        <button class="btn btn-sm btn-outline-primary" type="submit" title="Consultar el WS de tasa de cambio">
+                            <i class="bi bi-arrow-clockwise"></i> Actualizar tasas
+                        </button>
+                    </form>
+                    <a href="{{ url_for('tipos_moneda.nuevo') }}" class="btn btn-sm btn-primary">Nueva</a>
+                </div>
+                {% endif %}
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
-                    <tr><th>Moneda</th><th>Tasa cambiaria</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                    <tr><th>Moneda</th><th>Tasa cambiaria</th><th>Actualizada (WS)</th><th>Estado</th><th class="text-end">Acciones</th></tr>
                     </thead>
                     <tbody>
                     {% for moneda in monedas %}
                     <tr>
                         <td>{{ moneda.descripcion }}</td>
                         <td>
+                            {% if es_contador() %}
                             <form method="post" action="{{ url_for('tipos_moneda.cambiar_tasa', identificador=moneda.id) }}"
                                   class="input-group input-group-sm" style="max-width: 170px">
                                 <input type="number" class="form-control" name="ultimaTasaCambiaria"
                                        value="{{ moneda.ultimaTasaCambiaria }}" min="0" step="0.0001" required>
                                 <button class="btn btn-outline-success" type="submit" title="Guardar tasa"><i class="bi bi-check-lg"></i></button>
                             </form>
+                            {% else %}
+                            {{ "{:,.4f}".format(moneda.ultimaTasaCambiaria) }}
+                            {% endif %}
+                        </td>
+                        <td class="small text-body-secondary">
+                            {{ moneda.fechaActualizacionTasa | fecha_hora or "—" }}
+                            {% set resultado = resultado_tasas.get(moneda.descripcion) %}
+                            {% if resultado and resultado.actualizada %}
+                            <div><span class="badge text-bg-success">Actualizada</span></div>
+                            {% elif resultado %}
+                            <div><span class="badge text-bg-warning" title="{{ resultado.mensaje }}">No actualizada</span></div>
+                            <div>{{ resultado.mensaje }} Se usa la última tasa guardada.</div>
+                            {% endif %}
                         </td>
                         <td>{{ componentes.estado(moneda.estado) }}</td>
                         {{ componentes.acciones(url_for('tipos_moneda.editar', identificador=moneda.id),
@@ -68,7 +91,7 @@
                                                 moneda.descripcion) }}
                     </tr>
                     {% else %}
-                    {{ componentes.fila_vacia(4) }}
+                    {{ componentes.fila_vacia(5) }}
                     {% endfor %}
                     </tbody>
                 </table>

@@ -4,69 +4,159 @@
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block titulo_pagina %}{{ titulo }}{% endblock %}
 
+{% macro fila_movimiento(linea) %}
+<tr class="fila-movimiento">
+    <td>
+        <select class="form-select form-select-sm" name="cuentaContableId" aria-label="Cuenta">
+            <option value="">Seleccione...</option>
+            {% for cuenta in cuentas %}
+                {% if cuenta.estado or cuenta.id == linea.cuentaContableId %}
+                <option value="{{ cuenta.id }}" {{ 'selected' if cuenta.id == linea.cuentaContableId }}>
+                    {{ cuenta.descripcion }} ({{ cuenta.tipoCuentaDescripcion }})
+                </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </td>
+    <td>
+        <select class="form-select form-select-sm tipo-movimiento" name="tipoMovimiento" aria-label="Tipo de movimiento">
+            <option value="DB" {{ 'selected' if linea.tipoMovimiento != 'CR' }}>Débito (DB)</option>
+            <option value="CR" {{ 'selected' if linea.tipoMovimiento == 'CR' }}>Crédito (CR)</option>
+        </select>
+    </td>
+    <td>
+        <input type="number" class="form-control form-control-sm text-end monto-movimiento" name="monto"
+               value="{{ linea.monto }}" min="0.01" step="0.01" aria-label="Monto">
+    </td>
+    <td class="text-end">
+        <button type="button" class="btn btn-sm btn-outline-danger quitar-movimiento" title="Quitar movimiento">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </td>
+</tr>
+{% endmacro %}
+
 {% block contenido %}
 <div class="row">
-    <div class="col-lg-8">
+    <div class="col-xl-10">
         <div class="card shadow-sm">
             <div class="card-body">
-                <form method="post">
+                <form method="post" id="formularioAsiento">
                     <div class="row g-3 mb-3">
-                        <div class="col-md-8">
+                        <div class="col-md-6">
                             <label for="descripcion" class="form-label">Descripción</label>
                             <input type="text" class="form-control" id="descripcion" name="descripcion"
-                                   value="{{ entrada.descripcion }}" maxlength="200" required autofocus>
+                                   value="{{ asiento.descripcion }}" maxlength="200" required autofocus>
                         </div>
-                        <div class="col-md-4">
-                            <label for="fechaAsiento" class="form-label">Fecha</label>
-                            <input type="date" class="form-control" id="fechaAsiento" name="fechaAsiento"
-                                   value="{{ entrada.fechaAsiento }}" required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="cuentaContableId" class="form-label">Cuenta</label>
-                            <select class="form-select" id="cuentaContableId" name="cuentaContableId" required>
-                                <option value="">Seleccione...</option>
-                                {% for cuenta in cuentas %}
-                                    {% if cuenta.estado or cuenta.id == entrada.cuentaContableId %}
-                                    <option value="{{ cuenta.id }}" {{ 'selected' if cuenta.id == entrada.cuentaContableId }}>
-                                        {{ cuenta.descripcion }} ({{ cuenta.tipoCuentaDescripcion }})
-                                    </option>
-                                    {% endif %}
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <label for="sistemaAuxiliarId" class="form-label">Sistema auxiliar</label>
                             <select class="form-select" id="sistemaAuxiliarId" name="sistemaAuxiliarId" required>
                                 {% for sistema in sistemas %}
-                                    {% if sistema.estado or sistema.id == entrada.sistemaAuxiliarId %}
-                                    <option value="{{ sistema.id }}" {{ 'selected' if sistema.id == entrada.sistemaAuxiliarId }}>{{ sistema.nombre }}</option>
+                                    {% if sistema.estado or sistema.id == asiento.sistemaAuxiliarId %}
+                                    <option value="{{ sistema.id }}" {{ 'selected' if sistema.id == asiento.sistemaAuxiliarId }}>{{ sistema.nombre }}</option>
                                     {% endif %}
                                 {% endfor %}
                             </select>
                         </div>
-
-                        <div class="col-md-6">
-                            <label for="tipoMovimiento" class="form-label">Tipo de movimiento</label>
-                            <select class="form-select" id="tipoMovimiento" name="tipoMovimiento">
-                                <option value="DB" {{ 'selected' if entrada.tipoMovimiento != 'CR' }}>Débito (DB)</option>
-                                <option value="CR" {{ 'selected' if entrada.tipoMovimiento == 'CR' }}>Crédito (CR)</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="monto" class="form-label">Monto</label>
-                            <input type="number" class="form-control" id="monto" name="monto"
-                                   value="{{ entrada.monto }}" min="0.01" step="0.01" required>
+                        <div class="col-md-3">
+                            <label for="fechaAsiento" class="form-label">Fecha</label>
+                            <input type="date" class="form-control" id="fechaAsiento" name="fechaAsiento"
+                                   value="{{ asiento.fechaAsiento }}" required>
                         </div>
                     </div>
 
-                    {{ componentes.interruptor_estado(entrada.estado, "Activa") }}
+                    <h6 class="mb-2">Movimientos</h6>
+                    <p class="small text-body-secondary mb-2">
+                        Partida doble: la suma de los débitos debe ser igual a la suma de los créditos.
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-2">
+                            <thead class="table-light">
+                            <tr>
+                                <th style="width: 50%">Cuenta</th>
+                                <th style="width: 20%">Tipo</th>
+                                <th style="width: 22%" class="text-end">Monto</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody id="movimientos">
+                            {% for linea in asiento.lineas %}
+                                {{ fila_movimiento(linea) }}
+                            {% endfor %}
+                            </tbody>
+                            <tfoot class="fw-semibold">
+                            <tr>
+                                <td colspan="2" class="text-end">Total débitos</td>
+                                <td class="text-end" id="totalDebitos">0.00</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="text-end">Total créditos</td>
+                                <td class="text-end" id="totalCreditos">0.00</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="text-end">Diferencia</td>
+                                <td class="text-end" id="diferencia">0.00</td>
+                                <td></td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="agregarMovimiento">
+                        <i class="bi bi-plus-lg"></i> Agregar movimiento
+                    </button>
+
+                    <template id="plantillaMovimiento">
+                        {{ fila_movimiento({"cuentaContableId": None, "tipoMovimiento": "DB", "monto": ""}) }}
+                    </template>
+
+                    <div class="mt-3">
+                        {{ componentes.interruptor_estado(asiento.estado, "Activo (si se anula, sus entradas no afectan los balances)") }}
+                    </div>
                     {{ componentes.botones_formulario(url_for('entradas.lista')) }}
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+// Agregar y quitar filas de movimientos, y mostrar si el asiento está cuadrado.
+(function () {
+    const cuerpo = document.getElementById("movimientos");
+    const plantilla = document.getElementById("plantillaMovimiento");
+
+    function recalcular() {
+        let debitos = 0, creditos = 0;
+        cuerpo.querySelectorAll(".fila-movimiento").forEach(function (fila) {
+            const monto = parseFloat(fila.querySelector(".monto-movimiento").value) || 0;
+            if (fila.querySelector(".tipo-movimiento").value === "DB") debitos += monto; else creditos += monto;
+        });
+        const diferencia = Math.round((debitos - creditos) * 100) / 100;
+        document.getElementById("totalDebitos").textContent = debitos.toFixed(2);
+        document.getElementById("totalCreditos").textContent = creditos.toFixed(2);
+        const celda = document.getElementById("diferencia");
+        celda.textContent = Math.abs(diferencia).toFixed(2) + (diferencia === 0 ? " (cuadrado)" : " (no cuadra)");
+        celda.className = "text-end " + (diferencia === 0 ? "text-success" : "text-danger");
+    }
+
+    document.getElementById("agregarMovimiento").addEventListener("click", function () {
+        cuerpo.appendChild(plantilla.content.cloneNode(true));
+        recalcular();
+    });
+
+    cuerpo.addEventListener("click", function (evento) {
+        const boton = evento.target.closest(".quitar-movimiento");
+        if (!boton) return;
+        // Un asiento necesita al menos 2 movimientos.
+        if (cuerpo.querySelectorAll(".fila-movimiento").length > 2) boton.closest("tr").remove();
+        recalcular();
+    });
+
+    cuerpo.addEventListener("input", recalcular);
+    cuerpo.addEventListener("change", recalcular);
+    recalcular();
+})();
+</script>
 {% endblock %}

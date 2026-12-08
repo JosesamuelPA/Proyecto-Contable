@@ -1,36 +1,46 @@
 {# Piezas reutilizables en las vistas #}
 
 {% macro buscador(zona) %}
-<input type="search" class="form-control form-control-sm buscador" placeholder="Buscar..." data-filtro="{{ zona }}">
+<div class="input-group input-group-sm buscador">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="search" class="form-control" placeholder="Buscar..." data-filtro="{{ zona }}">
+</div>
 {% endmacro %}
 
 {% macro estado(activo, texto_activo="Activo", texto_inactivo="Inactivo") %}
 {% if activo %}
-<span class="badge text-bg-success">{{ texto_activo }}</span>
+<span class="badge rounded-pill bg-success-subtle text-success-emphasis">{{ texto_activo }}</span>
 {% else %}
-<span class="badge text-bg-secondary">{{ texto_inactivo }}</span>
+<span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">{{ texto_inactivo }}</span>
 {% endif %}
 {% endmacro %}
 
 {% macro si_no(valor) %}{{ 'Sí' if valor else 'No' }}{% endmacro %}
 
+{# Los botones de editar y eliminar solo se muestran al Contador (el Operador solo consulta). #}
 {% macro boton_eliminar(url_eliminar, nombre) %}
+{% if es_contador() %}
 <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar"
         data-bs-toggle="modal" data-bs-target="#modalEliminar"
         data-url="{{ url_eliminar }}" data-nombre="{{ nombre }}">
     <i class="bi bi-trash"></i>
 </button>
+{% endif %}
 {% endmacro %}
 
 {% macro acciones(url_editar, url_eliminar, nombre) %}
 <td class="text-end text-nowrap">
+    {% if es_contador() %}
     <a href="{{ url_editar }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
     {{ boton_eliminar(url_eliminar, nombre) }}
+    {% endif %}
 </td>
 {% endmacro %}
 
 {% macro fila_vacia(columnas, mensaje="No hay registros para mostrar.") %}
-<tr><td colspan="{{ columnas }}" class="text-center text-body-secondary py-4">{{ mensaje }}</td></tr>
+<tr class="fila-vacia"><td colspan="{{ columnas }}" class="text-center text-body-secondary py-5">
+    <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>{{ mensaje }}
+</td></tr>
 {% endmacro %}
 
 {% macro interruptor_estado(activo, texto="Activo") %}

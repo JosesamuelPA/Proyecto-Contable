@@ -15,5 +15,10 @@ public class TipoMoneda
     [Range(0, double.MaxValue, ErrorMessage = "La tasa cambiaria no puede ser negativa.")]
     public decimal UltimaTasaCambiaria { get; set; }
 
+    /// <summary>
+    /// Fecha y hora en que la tasa se actualizó por última vez desde el WS de tasa de cambio.
+    /// </summary>
+    public DateTime? FechaActualizacionTasa { get; set; }
+
     public bool Estado { get; set; } = true;
 }

@@ -3,11 +3,15 @@ using System.ComponentModel.DataAnnotations;
 namespace Contabilidad.Api.Models;
 
 /// <summary>
-/// Entrada (asiento) contable: un movimiento de débito o crédito sobre una cuenta.
+/// Entrada contable: un movimiento de débito o crédito sobre una cuenta.
+/// Las entradas con el mismo NumeroAsiento forman un asiento (partida doble: débitos = créditos).
 /// </summary>
 public class EntradaContable
 {
     public int Id { get; set; }
+
+    /// <summary>Identificador del asiento al que pertenece la entrada.</summary>
+    public int NumeroAsiento { get; set; }
 
     [Required(ErrorMessage = "Este campo es obligatorio."), MaxLength(200)]
     public string Descripcion { get; set; } = string.Empty;

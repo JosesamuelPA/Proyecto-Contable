@@ -5,7 +5,7 @@
 {% block titulo_pagina %}Catálogo de Cuentas{% endblock %}
 {% block acciones_pagina %}
 {{ componentes.buscador("tablaCuentas") }}
-<a href="{{ url_for('cuentas_contables.nueva') }}" class="btn btn-primary btn-sm">Nueva cuenta</a>
+{% if es_contador() %}<a href="{{ url_for('cuentas_contables.nueva') }}" class="btn btn-primary btn-sm">Nueva cuenta</a>{% endif %}
 {% endblock %}
 
 {% block contenido %}
@@ -42,9 +42,11 @@
                                 <i class="bi bi-list-ul"></i>
                             </a>
                             {% endif %}
+                            {% if es_contador() %}
                             <a href="{{ url_for('cuentas_contables.editar', identificador=cuenta.id) }}" class="btn btn-sm btn-outline-primary" title="Editar">
                                 <i class="bi bi-pencil"></i>
                             </a>
+                            {% endif %}
                             {{ componentes.boton_eliminar(url_for('cuentas_contables.eliminar', identificador=cuenta.id), cuenta.descripcion) }}
                         </td>
                     </tr>

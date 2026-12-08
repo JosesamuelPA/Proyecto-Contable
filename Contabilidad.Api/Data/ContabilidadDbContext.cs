@@ -15,6 +15,7 @@ public class ContabilidadDbContext : DbContext
     public DbSet<TipoMoneda> TiposMoneda => Set<TipoMoneda>();
     public DbSet<CuentaContable> CuentasContables => Set<CuentaContable>();
     public DbSet<EntradaContable> EntradasContables => Set<EntradaContable>();
+    public DbSet<Usuario> Usuarios => Set<Usuario>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,6 +46,15 @@ public class ContabilidadDbContext : DbContext
             .WithMany()
             .HasForeignKey(entrada => entrada.SistemaAuxiliarId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Las entradas se buscan por número de asiento al consultar, editar o eliminar un asiento.
+        modelBuilder.Entity<EntradaContable>()
+            .HasIndex(entrada => entrada.NumeroAsiento);
+
+        // No puede haber dos usuarios con el mismo nombre de usuario.
+        modelBuilder.Entity<Usuario>()
+            .HasIndex(usuario => usuario.NombreUsuario)
+            .IsUnique();
 
         CargarDatosIniciales(modelBuilder);
     }
@@ -97,14 +107,14 @@ public class ContabilidadDbContext : DbContext
         );
 
         modelBuilder.Entity<EntradaContable>().HasData(
-            new EntradaContable { Id = 1, Descripcion = "Aporte inicial de capital", SistemaAuxiliarId = 1, CuentaContableId = 4, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 10, 1), Monto = 500000m, Estado = true },
-            new EntradaContable { Id = 2, Descripcion = "Aporte inicial de capital", SistemaAuxiliarId = 1, CuentaContableId = 8, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 10, 1), Monto = 500000m, Estado = true },
-            new EntradaContable { Id = 3, Descripcion = "Venta de contado", SistemaAuxiliarId = 3, CuentaContableId = 4, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 10, 15), Monto = 85000m, Estado = true },
-            new EntradaContable { Id = 4, Descripcion = "Venta de contado", SistemaAuxiliarId = 3, CuentaContableId = 10, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 10, 15), Monto = 85000m, Estado = true },
-            new EntradaContable { Id = 5, Descripcion = "Pago de nómina octubre", SistemaAuxiliarId = 2, CuentaContableId = 12, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 10, 30), Monto = 120000m, Estado = true },
-            new EntradaContable { Id = 6, Descripcion = "Pago de nómina octubre", SistemaAuxiliarId = 2, CuentaContableId = 4, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 10, 30), Monto = 120000m, Estado = true },
-            new EntradaContable { Id = 7, Descripcion = "Reposición de caja chica", SistemaAuxiliarId = 1, CuentaContableId = 3, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 11, 2), Monto = 10000m, Estado = true },
-            new EntradaContable { Id = 8, Descripcion = "Reposición de caja chica", SistemaAuxiliarId = 1, CuentaContableId = 4, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 11, 2), Monto = 10000m, Estado = true }
+            new EntradaContable { Id = 1, NumeroAsiento = 1, Descripcion = "Aporte inicial de capital", SistemaAuxiliarId = 1, CuentaContableId = 4, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 10, 1), Monto = 500000m, Estado = true },
+            new EntradaContable { Id = 2, NumeroAsiento = 1, Descripcion = "Aporte inicial de capital", SistemaAuxiliarId = 1, CuentaContableId = 8, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 10, 1), Monto = 500000m, Estado = true },
+            new EntradaContable { Id = 3, NumeroAsiento = 2, Descripcion = "Venta de contado", SistemaAuxiliarId = 3, CuentaContableId = 4, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 10, 15), Monto = 85000m, Estado = true },
+            new EntradaContable { Id = 4, NumeroAsiento = 2, Descripcion = "Venta de contado", SistemaAuxiliarId = 3, CuentaContableId = 10, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 10, 15), Monto = 85000m, Estado = true },
+            new EntradaContable { Id = 5, NumeroAsiento = 3, Descripcion = "Pago de nómina octubre", SistemaAuxiliarId = 2, CuentaContableId = 12, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 10, 30), Monto = 120000m, Estado = true },
+            new EntradaContable { Id = 6, NumeroAsiento = 3, Descripcion = "Pago de nómina octubre", SistemaAuxiliarId = 2, CuentaContableId = 4, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 10, 30), Monto = 120000m, Estado = true },
+            new EntradaContable { Id = 7, NumeroAsiento = 4, Descripcion = "Reposición de caja chica", SistemaAuxiliarId = 1, CuentaContableId = 3, TipoMovimiento = "DB", FechaAsiento = new DateOnly(2026, 11, 2), Monto = 10000m, Estado = true },
+            new EntradaContable { Id = 8, NumeroAsiento = 4, Descripcion = "Reposición de caja chica", SistemaAuxiliarId = 1, CuentaContableId = 4, TipoMovimiento = "CR", FechaAsiento = new DateOnly(2026, 11, 2), Monto = 10000m, Estado = true }
         );
     }
 }

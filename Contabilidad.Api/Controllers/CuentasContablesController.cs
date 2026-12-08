@@ -1,10 +1,14 @@
 using Contabilidad.Api.Data;
 using Contabilidad.Api.Models;
+using Contabilidad.Api.Seguridad;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Contabilidad.Api.Controllers;
 
+// Cualquier usuario con sesión puede consultar; solo el Contador puede crear, modificar o eliminar.
+[Authorize]
 [ApiController]
 [Route("api/cuentas-contables")]
 public class CuentasContablesController : ControllerBase
@@ -53,6 +57,7 @@ public class CuentasContablesController : ControllerBase
         return cuentaContable;
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpPost]
     public async Task<ActionResult<CuentaContable>> Crear(CuentaContable cuentaContable)
     {
@@ -68,6 +73,7 @@ public class CuentasContablesController : ControllerBase
         return CreatedAtAction(nameof(ObtenerPorId), new { id = cuentaContable.Id }, cuentaContable);
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Actualizar(int id, CuentaContable datos)
     {
@@ -92,6 +98,7 @@ public class CuentasContablesController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Eliminar(int id)
     {

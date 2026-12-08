@@ -10,17 +10,24 @@
 </div>
 {% endif %}
 
+{# Ícono de cada categoría según su ruta #}
+{% set iconos = {
+    'cuentas_contables.lista': 'diagram-3', 'parametros.inicio': 'sliders',
+    'sistemas_auxiliares.lista': 'boxes', 'entradas.lista': 'journal-text',
+} %}
+
 <div class="row g-3">
     {% for categoria in categorias %}
     <div class="col-sm-6 col-lg-3">
-        <div class="card h-100 shadow-sm">
+        <div class="card h-100 tarjeta-categoria">
             <div class="card-body">
-                <h2 class="h6">{{ categoria.titulo }}</h2>
+                <div class="icono-categoria mb-3"><i class="bi bi-{{ iconos.get(categoria.ruta, 'folder') }}"></i></div>
+                <h2 class="h6 fw-semibold">{{ categoria.titulo }}</h2>
                 <p class="small text-body-secondary">{{ categoria.descripcion }}</p>
                 <p class="mb-0 fw-semibold">{{ categoria.dato }}</p>
             </div>
             <div class="card-footer bg-transparent border-0 pt-0">
-                <a href="{{ url_for(categoria.ruta) }}" class="btn btn-sm btn-outline-primary">Abrir</a>
+                <a href="{{ url_for(categoria.ruta) }}" class="btn btn-sm btn-outline-primary stretched-link">Abrir <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>

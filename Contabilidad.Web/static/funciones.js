@@ -17,3 +17,8 @@ document.querySelectorAll("[data-filtro]").forEach(function (campo) {
         });
     });
 });
+
+// Los mensajes de éxito se cierran solos después de 5 segundos.
+document.querySelectorAll(".alert-success.alert-dismissible").forEach(function (alerta) {
+    setTimeout(function () { bootstrap.Alert.getOrCreateInstance(alerta).close(); }, 5000);
+});

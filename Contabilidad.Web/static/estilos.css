@@ -1,14 +1,232 @@
-/* Pequeños ajustes sobre Bootstrap */
+/* Ajustes sobre Bootstrap: misma estructura, apariencia más limpia. */
 
-.buscador {
-    max-width: 260px;
+:root {
+    --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-bg: #f5f7fb;
+    --bs-border-radius: .5rem;
+    --bs-border-color: #e3e7ee;
+    --color-marca: #1f4fd1;
+}
+
+body {
+    font-size: .925rem;
+    background-color: var(--bs-body-bg);
+}
+
+/* ---------- Header ---------- */
+.navbar {
+    background: linear-gradient(90deg, #1b46ba, var(--color-marca)) !important;
+    box-shadow: 0 2px 8px rgba(16, 38, 99, .15);
+}
+
+.navbar .nav-link {
+    padding: .4rem .6rem !important;
+    text-underline-offset: .35rem;
+    text-decoration-thickness: 2px;
+}
+
+/* Al pasar el mouse y en la sección activa: solo subrayado, sin cuadro de fondo. */
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    text-decoration: underline;
+}
+
+.navbar .nav-link.active {
+    font-weight: 600;
+}
+
+/* Textos del header: si no caben en su espacio se cortan con "..." (el texto completo sale al pasar el mouse). */
+.navbar .texto-recortado {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.navbar .nombre-usuario {
+    max-width: 200px;
+}
+
+/* El nombre del sistema conserva su espacio; si falta lugar se recorta el nombre del usuario. */
+@media (min-width: 992px) {
+    .navbar .navbar-brand {
+        flex-shrink: 0;
+    }
+}
+
+/* Los enlaces del menú no se parten en dos líneas; lo que se recorta primero es el nombre del usuario. */
+.navbar .nav-link {
+    white-space: nowrap;
+}
+
+.navbar .grupo-usuario {
+    min-width: 0;
+}
+
+/* El nombre del usuario puede achicarse, pero siempre deja ver sus primeras letras. */
+.navbar .grupo-usuario .nav-item:first-child {
+    min-width: 5rem;
+}
+
+/* Header: en pantallas grandes, el menú y el bloque del usuario quedan como hijos directos
+   del contenedor para repartir los tres grupos con justify-content: space-around. */
+@media (min-width: 992px) {
+    .navbar-expand-lg .navbar-collapse.grupos-menu {
+        display: contents !important;
+    }
+}
+
+/* ---------- Tarjetas ---------- */
+.card {
+    border-color: var(--bs-border-color);
+    border-radius: .75rem;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .06) !important;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: #fff;
+    font-weight: 600;
+    padding: .85rem 1rem;
+}
+
+/* ---------- Tablas ---------- */
+.table {
+    --bs-table-hover-bg: #f3f6fd;
+    margin-bottom: 0;
+}
+
+.table > thead th,
+.table > thead.table-light th {
+    background-color: #f8f9fc;
+    color: #5b6476;
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    white-space: nowrap;
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+}
+
+.table > :not(caption) > * > * {
+    padding-left: .85rem;
+    padding-right: .85rem;
+}
+
+.table > tbody > tr:last-child > td {
+    border-bottom: 0;
+}
+
+.fila-vacia:hover > td {
+    --bs-table-bg-state: transparent;
 }
 
 .monto {
     text-align: right;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Sangría de las subcuentas en el catálogo */
 .sangria-1 { padding-left: 1.5rem !important; }
 .sangria-2 { padding-left: 3rem !important; }
+
+/* Separa visualmente los asientos en la lista de entradas. */
+.borde-asiento > td {
+    border-top: 2px solid var(--bs-border-color);
+}
+
+/* ---------- Botones ---------- */
+.btn {
+    font-weight: 500;
+    border-radius: .5rem;
+}
+
+/* Mismo azul del header en botones y enlaces principales. */
+.btn-primary {
+    --bs-btn-bg: var(--color-marca);
+    --bs-btn-border-color: var(--color-marca);
+    --bs-btn-hover-bg: #1a43b3;
+    --bs-btn-hover-border-color: #1a43b3;
+    --bs-btn-active-bg: #173b9c;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--color-marca);
+    --bs-btn-border-color: var(--color-marca);
+    --bs-btn-hover-bg: var(--color-marca);
+    --bs-btn-hover-border-color: var(--color-marca);
+}
+
+/* Botones de solo ícono (editar, eliminar, ver) del mismo tamaño. */
+td .btn-sm:has(> i:only-child) {
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+/* ---------- Formularios ---------- */
+.form-label {
+    font-weight: 500;
+    font-size: .85rem;
+    color: #3d4556;
+    margin-bottom: .3rem;
+}
+
+.form-control,
+.form-select {
+    border-color: #d5dbe5;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #86a3ee;
+    box-shadow: 0 0 0 .2rem rgba(31, 79, 209, .15);
+}
+
+.buscador {
+    width: 240px;
+    flex: 0 0 auto;
+}
+
+/* ---------- Mensajes ---------- */
+.alert {
+    border-radius: .6rem;
+    border-width: 0 0 0 4px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .06);
+}
+
+/* ---------- Inicio ---------- */
+.icono-categoria {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: var(--color-marca);
+    background-color: #e8eefc;
+}
+
+.tarjeta-categoria {
+    transition: transform .15s, box-shadow .15s;
+}
+
+.tarjeta-categoria:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 24, 40, .1) !important;
+}
+
+/* ---------- Iniciar sesión / Registrarse ---------- */
+.pagina-acceso {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(160deg, #e8eefc 0%, var(--bs-body-bg) 60%);
+}

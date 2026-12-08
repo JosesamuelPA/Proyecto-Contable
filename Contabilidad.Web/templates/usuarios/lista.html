@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "componentes.html" as componentes %}
+
+{% block titulo %}Usuarios{% endblock %}
+{% block descripcion_pagina %}El Contador puede modificar datos; el Operador solo consulta. Quien se registra queda como Operador.{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr><th>Id</th><th>Usuario</th><th>Nombre</th><th>Rol</th></tr>
+            </thead>
+            <tbody>
+            {% for usuario in usuarios %}
+            <tr>
+                <td>{{ usuario.id }}</td>
+                <td>{{ usuario.nombreUsuario }}</td>
+                <td>{{ usuario.nombreCompleto }}</td>
+                <td>
+                    {% if usuario.nombreUsuario == usuario_actual %}
+                    <span class="badge text-bg-primary">{{ usuario.rol }}</span> <small class="text-body-secondary">(usted)</small>
+                    {% else %}
+                    <form method="post" action="{{ url_for('usuarios.cambiar_rol', identificador=usuario.id) }}"
+                          class="input-group input-group-sm" style="max-width: 220px">
+                        <select class="form-select" name="rol">
+                            {% for rol in ["Operador", "Contador"] %}
+                            <option {{ 'selected' if usuario.rol == rol }}>{{ rol }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-outline-success" type="submit" title="Guardar rol"><i class="bi bi-check-lg"></i></button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            {{ componentes.fila_vacia(4) }}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@
 {% block descripcion_pagina %}Sistemas que generan entradas a las cuentas de la empresa.{% endblock %}
 {% block acciones_pagina %}
 {{ componentes.buscador("tablaSistemas") }}
-<a href="{{ url_for('sistemas_auxiliares.nuevo') }}" class="btn btn-primary btn-sm">Nuevo sistema</a>
+{% if es_contador() %}<a href="{{ url_for('sistemas_auxiliares.nuevo') }}" class="btn btn-primary btn-sm">Nuevo sistema</a>{% endif %}
 {% endblock %}
 
 {% block contenido %}

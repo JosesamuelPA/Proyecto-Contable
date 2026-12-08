@@ -1,5 +1,5 @@
 """Gestión de Tipos de Moneda (CRUD)."""
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 import api_cliente
 from api_cliente import ErrorApi
@@ -30,6 +30,30 @@ def cambiar_tasa(identificador):
         moneda["ultimaTasaCambiaria"] = float(request.form.get("ultimaTasaCambiaria") or 0)
         api_cliente.actualizar(RECURSO, identificador, moneda)
         flash(f"Tasa de {moneda['descripcion']} actualizada a {moneda['ultimaTasaCambiaria']:,.4f}.", "success")
+    except ErrorApi as error:
+        flash(str(error), "danger")
+    return redirect(url_for(".lista"))
+
+
+@modulo_tipos_moneda.route("/actualizar-tasas", methods=["POST"])
+def actualizar_tasas():
+    """
+    Trae las tasas del WS de tasa de cambio (a través de la API) desde la página de Parámetros.
+    Las monedas que no se pudieron actualizar conservan la última tasa guardada en la base de datos.
+    El resultado de cada moneda se guarda en la sesión para mostrarlo en la tabla.
+    """
+    try:
+        resultados = api_cliente.actualizar_tasas()
+        session["resultado_tasas"] = {resultado["descripcion"]: resultado for resultado in resultados}
+
+        actualizadas = sum(1 for resultado in resultados if resultado["actualizada"])
+        if actualizadas == len(resultados):
+            flash("Se actualizaron todas las tasas desde el WS.", "success")
+        elif actualizadas == 0:
+            flash("No se pudo actualizar ninguna tasa desde el WS. Se mantienen las últimas tasas guardadas.", "warning")
+        else:
+            flash(f"Se actualizaron {actualizadas} de {len(resultados)} tasas desde el WS. "
+                  "Las demás mantienen la última tasa guardada.", "warning")
     except ErrorApi as error:
         flash(str(error), "danger")
     return redirect(url_for(".lista"))

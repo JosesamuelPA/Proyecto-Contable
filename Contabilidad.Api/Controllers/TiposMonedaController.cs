@@ -1,10 +1,15 @@
 using Contabilidad.Api.Data;
 using Contabilidad.Api.Models;
+using Contabilidad.Api.Services;
+using Contabilidad.Api.Seguridad;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Contabilidad.Api.Controllers;
 
+// Cualquier usuario con sesión puede consultar; solo el Contador puede crear, modificar o eliminar.
+[Authorize]
 [ApiController]
 [Route("api/tipos-moneda")]
 public class TiposMonedaController : ControllerBase
@@ -32,6 +37,7 @@ public class TiposMonedaController : ControllerBase
         return tipoMoneda;
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpPost]
     public async Task<ActionResult<TipoMoneda>> Crear(TipoMoneda tipoMoneda)
     {
@@ -42,6 +48,7 @@ public class TiposMonedaController : ControllerBase
         return CreatedAtAction(nameof(ObtenerPorId), new { id = tipoMoneda.Id }, tipoMoneda);
     }
 
+    [Authorize(Roles = Roles.Contador)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Actualizar(int id, TipoMoneda datos)
     {
@@ -57,6 +64,18 @@ public class TiposMonedaController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// Consulta el WS de tasa de cambio y actualiza las tasas de las monedas configuradas.
+    /// Devuelve, por moneda, si se actualizó o si se mantuvo la última tasa guardada.
+    /// </summary>
+    [Authorize(Roles = Roles.Contador)]
+    [HttpPost("actualizar-tasas")]
+    public async Task<ActionResult<List<ResultadoTasa>>> ActualizarTasas([FromServices] ServicioTasaCambio servicioTasas)
+    {
+        return await servicioTasas.ActualizarTasasAsync();
+    }
+
+    [Authorize(Roles = Roles.Contador)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Eliminar(int id)
     {

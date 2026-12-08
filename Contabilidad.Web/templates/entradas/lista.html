@@ -4,14 +4,19 @@
 {% block titulo %}Entradas{% endblock %}
 {% block titulo_pagina %}Entradas Contables{% endblock %}
 {% block acciones_pagina %}
-<a href="{{ url_for('entradas.nueva') }}" class="btn btn-primary btn-sm">Registrar entrada</a>
+{% if es_contador() %}<a href="{{ url_for('entradas.nueva') }}" class="btn btn-primary btn-sm">Registrar asiento</a>{% endif %}
 {% endblock %}
 
 {% block contenido %}
 <!-- Consulta por criterios -->
 <form method="get" class="card card-body shadow-sm mb-3">
     <div class="row g-2 align-items-end">
-        <div class="col-md-3">
+        <div class="col-md-2">
+            <label class="form-label small mb-1" for="numeroAsiento">N° asiento</label>
+            <input type="number" class="form-control form-control-sm" id="numeroAsiento" name="numeroAsiento"
+                   min="1" value="{{ filtros.numeroAsiento }}">
+        </div>
+        <div class="col-md-2">
             <label class="form-label small mb-1" for="cuentaId">Cuenta</label>
             <select class="form-select form-select-sm" id="cuentaId" name="cuentaId">
                 <option value="">Todas</option>
@@ -20,7 +25,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label class="form-label small mb-1" for="sistemaAuxiliarId">Sistema auxiliar</label>
             <select class="form-select form-select-sm" id="sistemaAuxiliarId" name="sistemaAuxiliarId">
                 <option value="">Todos</option>
@@ -57,6 +62,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
             <tr>
+                <th>Asiento</th>
                 <th>Id</th>
                 <th>Fecha</th>
                 <th>Descripción</th>
@@ -70,7 +76,12 @@
             </thead>
             <tbody>
             {% for entrada in entradas %}
-            <tr>
+            {# Las acciones van en la primera fila de cada asiento y actúan sobre el asiento completo. #}
+            {# Si la API no envía el número de asiento (versión anterior), no se muestran las acciones. #}
+            {% set tiene_asiento = entrada.numeroAsiento is defined and entrada.numeroAsiento %}
+            {% set primera_del_asiento = tiene_asiento and (loop.first or loop.previtem.numeroAsiento != entrada.numeroAsiento) %}
+            <tr class="{{ 'borde-asiento' if primera_del_asiento and not loop.first else '' }}">
+                <td>{% if primera_del_asiento %}<a href="{{ url_for('entradas.lista', numeroAsiento=entrada.numeroAsiento) }}">#{{ entrada.numeroAsiento }}</a>{% endif %}</td>
                 <td>{{ entrada.id }}</td>
                 <td>{{ entrada.fechaAsiento | fecha }}</td>
                 <td>{{ entrada.descripcion }}</td>
@@ -79,18 +90,22 @@
                 <td class="monto">{{ (entrada.monto | moneda) if entrada.tipoMovimiento == 'DB' }}</td>
                 <td class="monto">{{ (entrada.monto | moneda) if entrada.tipoMovimiento == 'CR' }}</td>
                 <td>{{ componentes.estado(entrada.estado, "Activa", "Anulada") }}</td>
-                {{ componentes.acciones(url_for('entradas.editar', identificador=entrada.id),
-                                        url_for('entradas.eliminar', identificador=entrada.id),
-                                        "la entrada #" ~ entrada.id) }}
+                {% if primera_del_asiento %}
+                {{ componentes.acciones(url_for('entradas.editar', numero=entrada.numeroAsiento),
+                                        url_for('entradas.eliminar', numero=entrada.numeroAsiento),
+                                        "el asiento #" ~ entrada.numeroAsiento ~ " con todas sus entradas") }}
+                {% else %}
+                <td></td>
+                {% endif %}
             </tr>
             {% else %}
-            {{ componentes.fila_vacia(9, "No hay entradas que coincidan con la búsqueda.") }}
+            {{ componentes.fila_vacia(10, "No hay entradas que coincidan con la búsqueda.") }}
             {% endfor %}
             </tbody>
             {% if entradas %}
             <tfoot class="table-light fw-semibold">
             <tr>
-                <td colspan="5" class="text-end">Totales</td>
+                <td colspan="6" class="text-end">Totales</td>
                 <td class="monto">{{ totales.debitos | moneda }}</td>
                 <td class="monto">{{ totales.creditos | moneda }}</td>
                 <td colspan="2"></td>

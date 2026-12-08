@@ -1,4 +1,4 @@
-"""Entradas Contables: registro de movimientos de débito y crédito sobre las cuentas."""
+"""Entradas Contables: registro por asiento (partida doble) y consulta de los movimientos sobre las cuentas."""
 from datetime import date
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -8,19 +8,39 @@ from api_cliente import ErrorApi
 
 modulo_entradas = Blueprint("entradas", __name__, url_prefix="/entradas")
 RECURSO = "entradas-contables"
-NOMBRES_FILTROS = ["cuentaId", "sistemaAuxiliarId", "tipoMovimiento", "desde", "hasta"]
+RECURSO_ASIENTOS = "asientos"
+NOMBRES_FILTROS = ["numeroAsiento", "cuentaId", "sistemaAuxiliarId", "tipoMovimiento", "desde", "hasta"]
 
 
 def leer_formulario():
+    """Datos comunes del asiento y sus movimientos (una fila por movimiento; las filas vacías se ignoran)."""
+    cuentas = request.form.getlist("cuentaContableId")
+    tipos = request.form.getlist("tipoMovimiento")
+    montos = request.form.getlist("monto")
+
+    lineas = []
+    for cuenta, tipo, monto in zip(cuentas, tipos, montos):
+        if not cuenta and not monto:
+            continue
+        lineas.append({
+            "cuentaContableId": int(cuenta or 0),
+            "tipoMovimiento": tipo or "DB",
+            "monto": float(monto or 0),
+        })
+
     return {
         "descripcion": request.form.get("descripcion", "").strip(),
         "sistemaAuxiliarId": int(request.form.get("sistemaAuxiliarId") or 0),
-        "cuentaContableId": int(request.form.get("cuentaContableId") or 0),
-        "tipoMovimiento": request.form.get("tipoMovimiento", "DB"),
         "fechaAsiento": request.form.get("fechaAsiento") or date.today().isoformat(),
-        "monto": float(request.form.get("monto") or 0),
         "estado": "estado" in request.form,
+        "lineas": lineas,
     }
+
+
+def asiento_vacio():
+    return {"descripcion": "", "sistemaAuxiliarId": 1, "fechaAsiento": date.today().isoformat(), "estado": True,
+            "lineas": [{"cuentaContableId": None, "tipoMovimiento": "DB", "monto": ""},
+                       {"cuentaContableId": None, "tipoMovimiento": "CR", "monto": ""}]}
 
 
 def cargar_listas():
@@ -36,9 +56,12 @@ def cargar_listas():
     return cuentas_con_movimientos, sistemas
 
 
-def mostrar_formulario(entrada, titulo):
+def mostrar_formulario(asiento, titulo):
     cuentas, sistemas = cargar_listas()
-    return render_template("entradas/formulario.html", entrada=entrada, titulo=titulo,
+    # Siempre se muestran al menos 2 filas de movimientos.
+    while len(asiento["lineas"]) < 2:
+        asiento["lineas"].append({"cuentaContableId": None, "tipoMovimiento": "DB", "monto": ""})
+    return render_template("entradas/formulario.html", asiento=asiento, titulo=titulo,
                            cuentas=cuentas, sistemas=sistemas)
 
 
@@ -52,6 +75,10 @@ def lista():
     except ErrorApi as error:
         flash(str(error), "danger")
         entradas = []
+
+    if any("numeroAsiento" not in entrada for entrada in entradas):
+        flash("La API en ejecución es de una versión anterior (no envía el número de asiento). "
+              "Deténgala y vuelva a ejecutar dotnet run para poder registrar y editar asientos.", "warning")
 
     cuentas, sistemas = cargar_listas()
 
@@ -68,47 +95,47 @@ def lista():
 
 @modulo_entradas.route("/nueva", methods=["GET", "POST"])
 def nueva():
-    entrada = {"descripcion": "", "sistemaAuxiliarId": 1, "cuentaContableId": None, "tipoMovimiento": "DB",
-               "fechaAsiento": date.today().isoformat(), "monto": "", "estado": True}
+    asiento = asiento_vacio()
 
     if request.method == "POST":
-        entrada = leer_formulario()
+        asiento = leer_formulario()
         try:
-            api_cliente.crear(RECURSO, entrada)
-            flash("Entrada registrada. El balance de la cuenta fue actualizado.", "success")
+            resultado = api_cliente.crear(RECURSO_ASIENTOS, asiento)
+            flash(f"Asiento #{resultado['numeroAsiento']} registrado. Los balances de las cuentas fueron actualizados.",
+                  "success")
             return redirect(url_for(".lista"))
         except ErrorApi as error:
             flash(str(error), "danger")
 
-    return mostrar_formulario(entrada, "Registrar entrada")
+    return mostrar_formulario(asiento, "Registrar asiento")
 
 
-@modulo_entradas.route("/<int:identificador>/editar", methods=["GET", "POST"])
-def editar(identificador):
+@modulo_entradas.route("/asiento/<int:numero>/editar", methods=["GET", "POST"])
+def editar(numero):
     if request.method == "POST":
-        entrada = leer_formulario()
+        asiento = leer_formulario()
         try:
-            api_cliente.actualizar(RECURSO, identificador, entrada)
-            flash("Entrada actualizada. Los balances fueron recalculados.", "success")
+            api_cliente.actualizar(RECURSO_ASIENTOS, numero, asiento)
+            flash(f"Asiento #{numero} actualizado. Los balances fueron recalculados.", "success")
             return redirect(url_for(".lista"))
         except ErrorApi as error:
             flash(str(error), "danger")
     else:
         try:
-            entrada = api_cliente.obtener_por_id(RECURSO, identificador)
+            asiento = api_cliente.obtener_por_id(RECURSO_ASIENTOS, numero)
         except ErrorApi as error:
             flash(str(error), "danger")
             return redirect(url_for(".lista"))
 
-    entrada["id"] = identificador
-    return mostrar_formulario(entrada, "Editar entrada")
+    asiento["numeroAsiento"] = numero
+    return mostrar_formulario(asiento, f"Editar asiento #{numero}")
 
 
-@modulo_entradas.route("/<int:identificador>/eliminar", methods=["POST"])
-def eliminar(identificador):
+@modulo_entradas.route("/asiento/<int:numero>/eliminar", methods=["POST"])
+def eliminar(numero):
     try:
-        api_cliente.eliminar(RECURSO, identificador)
-        flash("Entrada eliminada. Su efecto en el balance fue revertido.", "success")
+        api_cliente.eliminar(RECURSO_ASIENTOS, numero)
+        flash(f"Asiento #{numero} eliminado. Su efecto en los balances fue revertido.", "success")
     except ErrorApi as error:
         flash(str(error), "danger")
     return redirect(url_for(".lista"))

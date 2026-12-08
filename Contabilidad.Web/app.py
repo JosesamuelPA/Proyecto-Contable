@@ -2,28 +2,65 @@
 Aplicación web (frontend) del Sistema de Contabilidad.
 Cada módulo está en su propio archivo dentro de la carpeta "modulos".
 """
-from datetime import date
+import os
+from datetime import date, datetime
 
-from flask import Flask, render_template
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 
 import api_cliente
 from api_cliente import ErrorApi
+from modulos.autenticacion import es_contador, modulo_autenticacion
 from modulos.cuentas_contables import modulo_cuentas_contables
 from modulos.entradas import modulo_entradas
 from modulos.parametros import modulo_parametros
 from modulos.sistemas_auxiliares import modulo_sistemas_auxiliares
 from modulos.tipos_cuenta import modulo_tipos_cuenta
 from modulos.tipos_moneda import modulo_tipos_moneda
+from modulos.usuarios import modulo_usuarios
 
 app = Flask(__name__)
-app.secret_key = "clave-del-proyecto-contabilidad"
+# En Azure se define SECRET_KEY en la configuración de la app; en local se usa la clave de desarrollo.
+app.secret_key = os.environ.get("SECRET_KEY", "clave-del-proyecto-contabilidad")
 
+app.register_blueprint(modulo_autenticacion)
 app.register_blueprint(modulo_cuentas_contables)
 app.register_blueprint(modulo_parametros)
 app.register_blueprint(modulo_tipos_cuenta)
 app.register_blueprint(modulo_tipos_moneda)
 app.register_blueprint(modulo_sistemas_auxiliares)
 app.register_blueprint(modulo_entradas)
+app.register_blueprint(modulo_usuarios)
+
+
+# Las plantillas usan es_contador() para mostrar u ocultar los botones de crear, editar y eliminar.
+app.add_template_global(es_contador)
+
+# Páginas que se pueden abrir sin haber iniciado sesión.
+RUTAS_LIBRES = {"autenticacion.iniciar_sesion", "autenticacion.registrarse", "static"}
+# Páginas que cualquier usuario con sesión puede usar, también para guardar (su propio perfil).
+RUTAS_DE_TODOS = {"autenticacion.perfil", "autenticacion.cerrar_sesion"}
+# Páginas de formularios (crear o editar): solo para el Contador.
+VISTAS_DE_EDICION = {"nuevo", "nueva", "editar"}
+
+
+@app.before_request
+def verificar_sesion_y_rol():
+    """Exige haber iniciado sesión y no deja al Operador abrir formularios ni enviar cambios.
+    La API también lo bloquea, esto solo evita que el Operador llegue a una pantalla que no puede usar."""
+    if request.endpoint in RUTAS_LIBRES or request.endpoint is None:
+        return None
+
+    if "token" not in session:
+        return redirect(url_for("autenticacion.iniciar_sesion"))
+
+    if request.endpoint in RUTAS_DE_TODOS:
+        return None
+
+    vista = request.endpoint.rsplit(".", 1)[-1]
+    if (request.method == "POST" or vista in VISTAS_DE_EDICION) and not es_contador():
+        flash("Su rol (Operador) solo permite consultar.", "warning")
+        return redirect(url_for("inicio"))
+    return None
 
 
 @app.template_filter("moneda")
@@ -38,6 +75,14 @@ def formato_fecha(valor):
     if not valor:
         return ""
     return date.fromisoformat(str(valor)[:10]).strftime("%d/%m/%Y")
+
+
+@app.template_filter("fecha_hora")
+def formato_fecha_hora(valor):
+    """Convierte '2026-12-07T19:51:40.123' en '07/12/2026 07:51 PM'."""
+    if not valor:
+        return ""
+    return datetime.fromisoformat(str(valor)[:19]).strftime("%d/%m/%Y %I:%M %p")
 
 
 @app.route("/")
